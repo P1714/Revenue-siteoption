@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReNew Revenue Stack & PSP Site Option Simulator</title>
+<style>
+body{margin:0;background:#f4f8f5;color:#17352a;font:13px Arial}header{background:white;padding:18px 28px;border-bottom:1px solid #d8e3dc;display:flex;justify-content:space-between}.logo{font-size:27px;font-weight:900;color:#006b3f}.logo i{color:#79b94d;font-style:normal}main{max-width:1250px;margin:auto;padding:15px}.grid{display:grid;grid-template-columns:290px 1fr;gap:12px}.card{background:white;border:1px solid #d8e3dc;border-radius:10px;padding:12px;margin-bottom:12px}h1{font-size:23px;color:#006b3f;margin:0 0 4px}h2{font-size:10px;color:#006b3f;text-transform:uppercase;margin:0 0 10px}.sub,.note{font-size:10px;color:#66756e}.f{margin:8px 0}.f label{display:flex;justify-content:space-between;font-size:9px;font-weight:bold}.f input{width:100%;accent-color:#006b3f}button{border:0;border-radius:7px;padding:9px 13px;font-weight:bold;cursor:pointer}.go{background:#006b3f;color:white}.sec{background:#e8f1eb;color:#006b3f}.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.k{border:1px solid #d8e3dc;border-radius:7px;padding:9px}.k small{display:block;color:#66756e;font-size:8px}.k b{display:block;color:#006b3f;font-size:15px;margin-top:4px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.box{border:1px solid #d8e3dc;border-radius:8px;padding:10px}.box b{font-size:9px;color:#006b3f}.box p{font-size:9px;color:#66756e}table{width:100%;border-collapse:collapse;font-size:9px}th,td{padding:7px;border-bottom:1px solid #d8e3dc;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#edf5ef;color:#006b3f}.bar{height:14px;background:#edf2ee;border-radius:10px;overflow:hidden}.bar i{display:block;height:100%;background:#79b94d}.winner{font-size:22px;font-weight:900;color:#006b3f}.status{background:#edf7ef;color:#006b3f;padding:8px;border-radius:7px;font-size:9px;font-weight:bold}@media(max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
+</style></head>
+<body><header><div class="logo">Re<i>New</i></div><div class="sub">REVENUE STACK • PSP SITE OPTION • DECISION ENGINE</div></header>
+<main>
+<div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:12px"><div><h1>Storage Revenue Stack + PSP Site-Option Simulator</h1><div class="sub">Model each storage value pool separately, then test whether early PSP site control creates option value.</div></div><div><button class="sec" id="reset">RESET</button> <button class="go" id="run">▶ RUN MODEL</button></div></div>
+<div class="grid"><aside>
+<div class="card"><h2>Revenue assumptions</h2>
+<div class="f"><label>Arbitrage discharge <output id="arbO"></output></label><input id="arb" type="range" min="100" max="1500" value="500"></div>
+<div class="f"><label>Peak/offpeak spread <output id="spreadO"></output></label><input id="spread" type="range" min="500" max="6000" value="2500"></div>
+<div class="f"><label>Ancillary MW reserved <output id="ancO"></output></label><input id="anc" type="range" min="25" max="500" value="150"></div>
+<div class="f"><label>Availability payment <output id="avO"></output></label><input id="av" type="range" min="1000" max="20000" value="8000"></div>
+<div class="f"><label>Firm capacity <output id="capO"></output></label><input id="cap" type="range" min="50" max="1000" value="300"></div>
+<div class="f"><label>Capacity price <output id="cpO"></output></label><input id="cp" type="range" min="500" max="4000" value="1500"></div>
+<div class="f"><label>Firm RE MWh/year <output id="fdO"></output></label><input id="fd" type="range" min="100000" max="1500000" step="50000" value="600000"></div>
+<div class="f"><label>Firm RE price <output id="fdpO"></output></label><input id="fdp" type="range" min="2000" max="6000" value="3800"></div>
+<div class="f"><label>ESO demand <output id="esoO"></output></label><input id="eso" type="range" min="0" max="50" value="12"></div>
+<div class="f"><label>Grid support <output id="gridO"></output></label><input id="grid" type="range" min="0" max="40" value="8"></div></div>
+<div class="card"><h2>PSP option economics</h2>
+<div class="f"><label>Project NPV <output id="npvO"></output></label><input id="npv" type="range" min="100" max="2500" step="50" value="900"></div>
+<div class="f"><label>Probability of FID <output id="fidO"></output></label><input id="fid" type="range" min="10" max="95" value="65"></div>
+<div class="f"><label>Option/site cost <output id="ocO"></output></label><input id="oc" type="range" min="5" max="150" step="5" value="35"></div>
+<div class="status" id="status">Ready — run the model.</div></div>
+<div class="card"><h2>PSP site weights</h2>
+<div class="f"><label>Water <output id="wwO"></output></label><input id="ww" type="range" min="0" max="100" value="20"></div>
+<div class="f"><label>Grid <output id="gwO"></output></label><input id="gw" type="range" min="0" max="100" value="20"></div>
+<div class="f"><label>Land <output id="lwO"></output></label><input id="lw" type="range" min="0" max="100" value="15"></div>
+<div class="f"><label>Geology <output id="gowO"></output></label><input id="gow" type="range" min="0" max="100" value="15"></div>
+<div class="f"><label>Clearance <output id="cwO"></output></label><input id="cw" type="range" min="0" max="100" value="15"></div>
+<div class="f"><label>Demand proximity <output id="dwO"></output></label><input id="dw" type="range" min="0" max="100" value="15"></div></div>
+<div class="card"><h2>Site scores</h2>
+<div class="f"><label>Water <output id="wsO"></output></label><input id="ws" type="range" min="0" max="100" value="80"></div>
+<div class="f"><label>Grid <output id="gsO"></output></label><input id="gs" type="range" min="0" max="100" value="85"></div>
+<div class="f"><label>Land <output id="lsO"></output></label><input id="ls" type="range" min="0" max="100" value="70"></div>
+<div class="f"><label>Geology <output id="gosO"></output></label><input id="gos" type="range" min="0" max="100" value="75"></div>
+<div class="f"><label>Clearance <output id="csO"></output></label><input id="cs" type="range" min="0" max="100" value="60"></div>
+<div class="f"><label>Demand <output id="dsO"></output></label><input id="ds" type="range" min="0" max="100" value="90"></div></div>
+</aside><section>
+<div class="card"><h2>Total storage value</h2><div class="kpis"><div class="k"><small>Energy arbitrage</small><b id="r1">—</b></div><div class="k"><small>Ancillary</small><b id="r2">—</b></div><div class="k"><small>Capacity/flexibility</small><b id="r3">—</b></div><div class="k"><small>Firm & dispatchable RE</small><b id="r4">—</b></div><div class="k"><small>Total value</small><b id="rt">—</b></div></div></div>
+<div class="two"><div class="card"><h2>Revenue stack</h2><table id="stack"></table></div><div class="card"><h2>PSP Site Attractiveness Index</h2><div class="k"><small>Weighted score</small><b id="score">—</b></div><div id="bars"></div></div></div>
+<div class="card"><h2>PSP site-option value</h2><div class="kpis"><div class="k"><small>FID probability</small><b id="fo">—</b></div><div class="k"><small>Project NPV</small><b id="no">—</b></div><div class="k"><small>Expected project value</small><b id="eo">—</b></div><div class="k"><small>Option cost</small><b id="co">—</b></div><div class="k"><small>Net option value</small><b id="ov">—</b></div></div><p class="note"><b>Option Value = Probability(FID) × NPVproject − OptionCost.</b></p></div>
+<div class="card"><h2>Site-control decision</h2><div class="box"><div class="sub">CURRENT RECOMMENDATION</div><div class="winner" id="decision">—</div><div class="note" id="why">Run the model.</div></div><div class="three" style="margin-top:8px"><div class="box"><b>SECURE</b><p>Site score ≥75 and positive option value.</p><strong id="s1">—</strong></div><div class="box"><b>WATCH / NEGOTIATE</b><p>Score 60–74 or mixed economics.</p><strong id="s2">—</strong></div><div class="box"><b>DO NOT SECURE</b><p>Low score and negative option value.</p><strong id="s3">—</strong></div></div></div>
+<div class="card"><h2>Decision logic</h2><table><tr><th>Question</th><th>Output</th><th>Implication</th></tr><tr><td>Are multiple revenue pools monetized?</td><td id="lr">—</td><td>Storage should not be valued on arbitrage alone.</td></tr><tr><td>Does the site clear the attractiveness threshold?</td><td id="ls">—</td><td>Prioritize high-scoring sites.</td></tr><tr><td>Does early site control create value?</td><td id="lo">—</td><td>Secure optionality when expected value exceeds cost.</td></tr></table></div>
+<div class="card"><p class="note"><b>Model scope:</b> Energy arbitrage + ancillary services + capacity/flexibility + firm & dispatchable RE + ESO-driven demand + grid-support value. PSP site index uses water, grid, land, geology, clearance and demand proximity. Illustrative assumptions should be replaced with ReNew-specific contractual, policy, engineering and financial inputs.</p></div>
+</section></div></main>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const fmt = n => "₹" + Number(n).toFixed(1) + " Cr";
+  const configs = [
+    ["arb","arbO",v=>v+" MW"],["spread","spreadO",v=>"₹"+v+"/MWh"],
+    ["anc","ancO",v=>v+" MW"],["av","avO",v=>"₹"+v+"/MW-day"],
+    ["cap","capO",v=>v+" MW"],["cp","cpO",v=>"₹"+v+"/kW-year"],
+    ["fd","fdO",v=>Number(v).toLocaleString()],["fdp","fdpO",v=>"₹"+v+"/MWh"],
+    ["eso","esoO",v=>"₹"+v+" Cr"],["grid","gridO",v=>"₹"+v+" Cr"],
+    ["npv","npvO",v=>"₹"+v+" Cr"],["fid","fidO",v=>v+"%"],["oc","ocO",v=>"₹"+v+" Cr"],
+    ["ww","wwO",v=>v+"%"],["gw","gwO",v=>v+"%"],["lw","lwO",v=>v+"%"],
+    ["gow","gowO",v=>v+"%"],["cw","cwO",v=>v+"%"],["dw","dwO",v=>v+"%"],
+    ["ws","wsO",v=>v],["gs","gsO",v=>v],["ls","lsO",v=>v],
+    ["gos","gosO",v=>v],["cs","csO",v=>v],["ds","dsO",v=>v]
+  ];
+
+  function sync(){
+    configs.forEach(([input,out,formatter])=>{
+      const el=$(input), target=$(out);
+      if(el && target) target.textContent=formatter(Number(el.value));
+    });
+  }
+
+  function run(){
+    sync();
+
+    const arb = +$("arb").value * +$("spread").value * 330 / 1e7;
+    const anc = +$("anc").value * +$("av").value * 365 / 1e7;
+    const cap = +$("cap").value * +$("cp").value * 1000 / 1e7;
+    const firm = +$("fd").value * +$("fdp").value / 1e7;
+    const eso = +$("eso").value;
+    const grid = +$("grid").value;
+    const total = arb + anc + cap + firm + eso + grid;
+
+    $("r1").textContent=fmt(arb);
+    $("r2").textContent=fmt(anc);
+    $("r3").textContent=fmt(cap);
+    $("r4").textContent=fmt(firm);
+    $("rt").textContent=fmt(total);
+
+    $("stack").innerHTML =
+      "<tr><th>Revenue pool</th><th>₹ Cr/year</th></tr>" +
+      [
+        ["Energy arbitrage",arb],["Ancillary services",anc],
+        ["Capacity / flexibility",cap],["Firm & dispatchable RE",firm],
+        ["ESO-driven demand",eso],["Grid-support value",grid]
+      ].map(x=>"<tr><td>"+x[0]+"</td><td>"+fmt(x[1])+"</td></tr>").join("") +
+      "<tr><th>TOTAL STORAGE VALUE</th><th>"+fmt(total)+"</th></tr>";
+
+    const weights = [
+      +$("ww").value,+$("gw").value,+$("lw").value,
+      +$("gow").value,+$("cw").value,+$("dw").value
+    ];
+    const scores = [
+      +$("ws").value,+$("gs").value,+$("ls").value,
+      +$("gos").value,+$("cs").value,+$("ds").value
+    ];
+    const names=["Water","Grid","Land","Geology","Clearance","Demand"];
+    const wsum=Math.max(1,weights.reduce((a,b)=>a+b,0));
+    const siteScore=weights.reduce((a,b,i)=>a+b*scores[i],0)/wsum;
+
+    $("score").textContent=siteScore.toFixed(1)+"/100";
+    $("bars").innerHTML=names.map((n,i)=>
+      "<div style='font-size:8px;font-weight:bold;margin:7px 0 3px'>"+
+      n+"<span style='float:right'>"+scores[i]+"</span></div>"+
+      "<div class='bar'><i style='width:"+Math.max(0,Math.min(100,scores[i]))+"%'></i></div>"
+    ).join("");
+
+    const fid=+$("fid").value/100;
+    const projectNPV=+$("npv").value;
+    const optionCost=+$("oc").value;
+    const expectedValue=fid*projectNPV;
+    const optionValue=expectedValue-optionCost;
+
+    $("fo").textContent=(fid*100).toFixed(0)+"%";
+    $("no").textContent=fmt(projectNPV);
+    $("eo").textContent=fmt(expectedValue);
+    $("co").textContent=fmt(optionCost);
+    $("ov").textContent=fmt(optionValue);
+
+    let decision="DO NOT SECURE";
+    if(siteScore>=75 && optionValue>0) decision="SECURE SITE";
+    else if(siteScore>=60 || optionValue>0) decision="WATCH / NEGOTIATE";
+
+    $("decision").textContent=decision;
+    $("why").textContent =
+      "Site score "+siteScore.toFixed(1)+"/100 | Net option value "+fmt(optionValue)+
+      " | Expected project value "+fmt(expectedValue)+".";
+
+    $("s1").textContent=decision==="SECURE SITE"?"PASS":"—";
+    $("s2").textContent=decision==="WATCH / NEGOTIATE"?"PASS":"—";
+    $("s3").textContent=decision==="DO NOT SECURE"?"PASS":"—";
+
+    $("lr").textContent="6 pools";
+    $("ls").textContent=siteScore.toFixed(1)+"/100";
+    $("lo").textContent=fmt(optionValue);
+    $("status").textContent="✓ Model calculated successfully. Change any input and click RUN MODEL.";
+  }
+
+  configs.forEach(([input])=>{
+    const el=$(input);
+    if(el) el.addEventListener("input",sync);
+  });
+
+  $("run").addEventListener("click",run);
+  $("reset").addEventListener("click",()=>window.location.reload());
+
+  sync();
+  run();
+})();
+</script>
+</body></html>
